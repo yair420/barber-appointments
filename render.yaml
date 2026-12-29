@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: barber-appointments
+    runtime: node
+    plan: 0.5c-512mb
+    region: frankfurt
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/state
+    envVars:
+      - key: NODE_VERSION
+        value: 22.24.0
+      - key: NODE_ENV
+        value: production
+      - key: DB_FILE
+        value: /var/data/barber.db
+      - key: IP_HEADER
+        value: cf-connecting-ip
+      - key: ADMIN_PASSWORD
+        sync: false
+    disk:
+      name: barber-data
+      mountPath: /var/data
+      sizeGB: 1

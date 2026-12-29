@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-mode="demo">
+<head>
+<meta charset="utf-8">
+<title>תורים למספרה</title>
+<meta name="claude:search" content="Hebrew barbershop appointment booking app with an animated 3D barber scene. A customer picks a day and hour up to a month ahead, enters a name and a valid Israeli mobile number, and gets a confirmed slot; the barber's area blocks days or hours, sets opening hours and cancels bookings. Blue, white and red barber-pole look. Also: salon scheduler, booking calendar, תורים לספר.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Karantina:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1c2e);--ink:light-dark(#13253a,#eef5fb);--soft:light-dark(#e6f1fa,#17314c);--mute:light-dark(#4d6278,#a5bacd);--line:light-dark(#c3d5e4,#2e4b68);--blue:light-dark(#0f5fae,#6cc0ff);--on:light-dark(#fff,#0c1c2e);--red:light-dark(#c91d29,#ff7b82);--wall:#1769b0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Assistant,Arial,sans-serif;overflow-x:clip}
+h1,h2{font-family:Karantina,Assistant,Arial,sans-serif;font-weight:700;line-height:1;margin:0;text-wrap:balance}
+h1{font-size:48px}h2{font-size:34px}h1:focus,h2:focus{outline:none}p{margin:0}
+button,input,select{font:inherit;color:inherit;min-height:46px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:6px 14px}
+button{cursor:pointer;font-weight:600;transition:transform .15s,background .15s}button:active{transform:scale(.96)}button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.go{background:var(--blue);color:var(--on);border-color:var(--blue);font-weight:700;padding-inline:26px}.go:disabled{opacity:.55}
+.link{border:0;background:none;color:var(--blue);padding-inline:6px}.warn{color:var(--red)}.mute{color:var(--mute);font-size:15px}
+.err{color:var(--red);font-weight:600}.err:empty{display:none}a{color:var(--blue)}html{scroll-padding-top:calc(42svh + 16px)}html:has(.adm){scroll-padding-top:16px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:sticky;top:0;height:42svh;min-height:270px;background:var(--wall);overflow:hidden;touch-action:pan-y;z-index:1}
+#stage canvas{display:block;width:100%!important;height:100%!important;cursor:grab}
+.sign{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px;color:#fff;pointer-events:none}
+.sign strong{font:700 30px/1 Karantina,Assistant,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sign strong{background:#0b3f73;border-radius:10px;padding:7px 14px}
+.sign button{pointer-events:auto;background:#0b3f73;color:#fff;border-color:#0b3f73;flex:none;min-height:44px}
+#panel{padding:20px max(16px,4vw) 40px;position:relative;background:var(--bg);perspective:1100px;overflow-x:clip}
+.demo{background:#ffcf3f;color:#13253a;font-size:15px;font-weight:600;padding:8px 16px;text-align:center}
+.steps{display:flex;gap:6px;margin-bottom:16px}
+.steps span{flex:1;height:6px;border-radius:3px;background:var(--soft);position:relative;overflow:hidden}
+.steps span::after{content:"";position:absolute;inset:0;background:var(--red);transform:scaleX(0);transform-origin:right;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.steps .on::after{transform:none}
+.step{display:grid;gap:16px;animation:turn .55s cubic-bezier(.2,.9,.25,1) both;transform-origin:50% 0}
+.back .step{animation-name:turnback}
+@keyframes turn{from{opacity:0;transform:rotateY(-28deg) translateX(-60px)}}
+@keyframes turnback{from{opacity:0;transform:rotateY(28deg) translateX(60px)}}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal b{text-align:center;font-size:15px;color:var(--mute);font-weight:600}
+.cal button{padding:4px 0;min-height:54px;display:grid;place-content:center;text-align:center;line-height:1.1;font-size:19px;font-weight:700;background:var(--soft);border-color:transparent;font-variant-numeric:tabular-nums}
+.cal small{font-size:13px;font-weight:600;color:var(--mute);display:block;white-space:nowrap}
+.cal button:disabled{background:none;color:var(--mute);font-weight:400;text-decoration:line-through}.cal button:disabled small{text-decoration:none;display:inline-block}
+.cal .sel,.slots .sel{background:var(--red);color:var(--on);border-color:var(--red)}.cal .sel small{color:inherit}
+.cal .shut{background:none;border:1.5px dashed var(--red)}
+@media(hover:hover){.cal button:enabled:hover,.slots button:enabled:hover{transform:translateY(-3px);border-color:var(--blue)}}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px}
+.slots button{padding:4px;font-size:19px;font-weight:700;background:var(--soft);border-color:transparent;font-variant-numeric:tabular-nums;animation:pop .4s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--i)*18ms)}
+.slots button small{display:block;font-size:13px;font-weight:600;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slots button:disabled{background:none;color:var(--mute);font-weight:400;border:1.5px dashed var(--line)}
+.slots .shut{background:none;border:1.5px dashed var(--red);color:var(--red)}
+@keyframes pop{from{opacity:0;transform:scale(.6) rotateX(60deg)}}
+label{display:grid;gap:4px;font-weight:600}label input,label select{font-weight:400;width:100%}
+#phone{direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+input[aria-invalid=true]{border-color:var(--red)}input.good{border-color:var(--blue)}
+.pick{background:var(--soft);border-radius:12px;padding:12px 16px;font-weight:700;font-size:19px}
+.ticket{background:var(--wall);color:#fff;border-radius:14px;padding:20px;display:grid;gap:4px;animation:pop .7s .25s cubic-bezier(.3,1.4,.5,1) both}
+.ticket b{font:700 64px/1 Karantina,Assistant,sans-serif}.ticket span{font-size:20px;font-weight:600}
+.mine{border-top:1.5px solid var(--line);padding-top:14px;margin-top:22px;display:grid;gap:8px}.mine div{justify-content:space-between}
+.adm #stage{display:none}.adm #panel{max-width:1160px;margin:auto}
+.top{justify-content:space-between;margin-bottom:20px}
+.two{display:grid;gap:36px}.col{display:grid;gap:14px;align-content:start}
+.bk{display:grid;gap:4px;padding:12px 0;border-top:1.5px solid var(--line)}.bk .row{justify-content:space-between}.bk b{font-size:19px}
+.wk{display:grid;grid-template-columns:92px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}.wk label{display:flex;align-items:center;gap:8px;min-height:46px}
+.wk input[type=time]{padding-inline:6px;width:100%}input[type=checkbox]{width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--blue);margin:0}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:899px){.form #stage{position:relative}}
+@media(max-width:600px){.wk{grid-template-columns:84px minmax(0,1fr) minmax(0,1fr);gap:6px}input[type=time]::-webkit-calendar-picker-indicator{display:none}.cal{gap:5px}.cal button{font-size:17px}}
+@media(min-width:900px){
+ html{scroll-padding-top:16px}
+ body:not(.adm){display:grid;grid-template-columns:minmax(0,1.15fr) minmax(430px,.85fr);grid-template-rows:auto 1fr}
+ .demo{grid-column:1/-1}body:not(.adm) #stage{grid-column:2;grid-row:2;height:100svh}body:not(.adm) #panel{grid-column:1;grid-row:2;padding:44px clamp(24px,4vw,64px)}
+ body:not(.adm) #stage{grid-column:1}body:not(.adm) #panel{grid-column:2}
+ h1{font-size:60px}.two{grid-template-columns:repeat(2,minmax(0,1fr));gap:56px}
+}
+</style>
+<div class="demo" id="demo">אתר הדגמה: תור שנקבע כאן נשמר רק במכשיר הזה ולא מגיע לספר.</div>
+<div id="stage"><div class="sign"><strong id="shop">המספרה</strong><button id="toAdmin" type="button">כניסת הספר</button></div></div>
+<main id="panel"><p class="mute">טוען את היומן…</p></main>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+<script src="three.min.js" defer></script>
+<script src="scene.js" defer></script>
+</body>
+</html>
