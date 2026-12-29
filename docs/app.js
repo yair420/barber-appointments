@@ -21,8 +21,8 @@ const remote = {
 };
 function demoStore() {
   let s = box.get('barber-demo', null);
-  if (!s || s.v !== 2) { // גרסה 2: שעות 9 עד 15. תורים וחסימות שהמשתמש יצר נשמרים
-    s = { v: 2, settings: { ...JSON.parse(JSON.stringify(L.DEFAULTS)), ...(s ? { name: s.settings.name } : {}) }, blocks: s ? s.blocks : [], busy: s ? s.busy.filter(b => !b.id.startsWith('ex')) : [] };
+  if (!s || s.v !== 3) { // גרסה 3: שעות 9 עד 15, בלי שישי. תורים וחסימות שהמשתמש יצר נשמרים
+    s = { v: 3, settings: { ...JSON.parse(JSON.stringify(L.DEFAULTS)), ...(s ? { name: s.settings.name } : {}) }, blocks: s ? s.blocks : [], busy: s ? s.busy.filter(b => !b.id.startsWith('ex')) : [] };
     const at = L.now();
     L.range(at.date).slice(0, 9).forEach((d, i) => L.daySlots(s, d, at).forEach((x, j) => {
       if (x.st === 'free' && (i * 5 + j * 7) % 4 === 0) s.busy.push({ id: `ex${i}-${j}`, date: d, time: x.time, dur: 30, name: `לקוח לדוגמה ${s.busy.length + 1}`, phone: '05555501' + String(s.busy.length + 10).slice(-2) });
