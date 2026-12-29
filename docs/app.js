@@ -21,8 +21,8 @@ const remote = {
 };
 function demoStore() {
   let s = box.get('barber-demo', null);
-  if (!s) {
-    s = { settings: JSON.parse(JSON.stringify(L.DEFAULTS)), blocks: [], busy: [] };
+  if (!s || s.v !== 2) { // גרסה 2: שעות 9 עד 15. תורים וחסימות שהמשתמש יצר נשמרים
+    s = { v: 2, settings: { ...JSON.parse(JSON.stringify(L.DEFAULTS)), ...(s ? { name: s.settings.name } : {}) }, blocks: s ? s.blocks : [], busy: s ? s.busy.filter(b => !b.id.startsWith('ex')) : [] };
     const at = L.now();
     L.range(at.date).slice(0, 9).forEach((d, i) => L.daySlots(s, d, at).forEach((x, j) => {
       if (x.st === 'free' && (i * 5 + j * 7) % 4 === 0) s.busy.push({ id: `ex${i}-${j}`, date: d, time: x.time, dur: 30, name: `לקוח לדוגמה ${s.busy.length + 1}`, phone: '05555501' + String(s.busy.length + 10).slice(-2) });
@@ -117,7 +117,7 @@ function adminHtml() {
     ${all ? '' : `<p class="mute">לחיצה על שעה חוסמת או פותחת אותה.</p><div class="slots">${slots.map(x => `<button type="button" style="animation:none" data-slot="${x.time}" data-on="${x.st === 'blocked' ? '' : 1}" class="${x.st === 'blocked' ? 'shut' : ''}" ${x.st === 'taken' || x.st === 'past' ? 'disabled' : ''}>${x.time}<small>${{ free: 'פתוח', blocked: 'חסום', taken: 'יש תור', past: 'עבר' }[x.st]}</small></button>`).join('')}</div>`}` : '<p>המספרה סגורה בקביעות ביום הזה. אפשר לשנות זאת בשעות הפתיחה.</p>'}
     <h2 style="margin-top:18px">שעות פתיחה קבועות</h2>
     <form id="settings" class="col" novalidate>
-      <div>${L.DAYS.map((n, i) => { const w = s.week[i]; return `<div class="wk"><label><input type="checkbox" id="w${i}" ${w ? 'checked' : ''}>${n}</label><input type="time" id="f${i}" aria-label="פתיחה, ${n}" value="${w ? w[0] : '09:00'}" ${w ? '' : 'disabled'}><input type="time" id="t${i}" aria-label="סגירה, ${n}" value="${w ? w[1] : '19:00'}" ${w ? '' : 'disabled'}></div>`; }).join('<div style="height:6px"></div>')}</div>
+      <div>${L.DAYS.map((n, i) => { const w = s.week[i]; return `<div class="wk"><label><input type="checkbox" id="w${i}" ${w ? 'checked' : ''}>${n}</label><input type="time" id="f${i}" aria-label="פתיחה, ${n}" value="${w ? w[0] : '09:00'}" ${w ? '' : 'disabled'}><input type="time" id="t${i}" aria-label="סגירה, ${n}" value="${w ? w[1] : '15:00'}" ${w ? '' : 'disabled'}></div>`; }).join('<div style="height:6px"></div>')}</div>
       <div class="pair"><label>הפסקה יומית מ־<input type="time" id="b0" value="${s.brk[0]}"></label><label>עד<input type="time" id="b1" value="${s.brk[1]}"></label></div>
       <div class="pair"><label>אורך תור<select id="slot">${[...new Set([15, 20, 30, 40, 45, 60, s.slot])].sort((a, b) => a - b).map(m => `<option value="${m}" ${m === s.slot ? 'selected' : ''}>${m} דקות</option>`).join('')}</select></label><label>שם המספרה<input id="shopName" maxlength="30" value="${esc(s.name)}"></label></div>
       <p class="err" role="status" id="setMsg"></p><button class="go">שמירת השעות</button>
