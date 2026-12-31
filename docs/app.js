@@ -173,7 +173,10 @@ async function act(fn, id = 'msg') { // פעולה אחת בכל רגע, עם ה
   catch (e) { if (e.code === 401 && adminIn) { adminIn = false; draw(true); } say($(id) ? id : 'msg', e.message); }
   finally { busy = false; }
 }
-async function adminDo(fn) { await act(async () => { data = await fn(); const y = scrollY; draw(); scrollTo(0, y); }); }
+// הודעה קופצת קצרה אחרי שינוי שנשמר בהצלחה
+let toastT = 0;
+function toast(t) { const e = $('toast'); if (!e) return; e.textContent = t; e.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('show'), 3000); }
+async function adminDo(fn) { await act(async () => { data = await fn(); const y = scrollY; draw(); scrollTo(0, y); toast('השינויים נשמרו'); }); }
 // ביטול דורש לחיצה שנייה
 function sure(b) { if (b.dataset.sure) return true; b.dataset.sure = 1; const t = b.textContent; b.textContent = 'לחצו שוב לאישור הביטול'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = t; } }, 4000); return false; }
 
@@ -214,7 +217,7 @@ panel.addEventListener('submit', async e => {
   if (e.target.id === 'login') act(async () => { data = await api.login($('password').value); adminIn = true; ui.aDate = L.now().date; draw(true); });
   if (e.target.id === 'settings') act(async () => {
     const v = { name: $('shopName').value, slot: +$('slot').value, brk: [$('b0').value, $('b1').value], week: L.DAYS.map((_, i) => $('w' + i).checked ? [$('f' + i).value, $('t' + i).value] : null) };
-    data = await api.settings(v); const y = scrollY; draw(); scrollTo(0, y); say('setMsg', 'השעות נשמרו. תורים שכבר נקבעו לא השתנו.');
+    data = await api.settings(v); const y = scrollY; draw(); scrollTo(0, y); say('setMsg', 'השעות נשמרו. תורים שכבר נקבעו לא השתנו.'); toast('השינויים נשמרו');
   }, 'setMsg');
 });
 async function openAdmin() {
