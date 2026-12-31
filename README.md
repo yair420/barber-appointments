@@ -27,6 +27,8 @@ npm start
 
 New ‏> Blueprint ובוחרים את המאגר. `render.yaml` מגדיר הכול, ו־Render יבקש את `DATABASE_URL` ואת `ADMIN_PASSWORD`.
 
+שירות חינמי ב־Render נרדם אחרי 15 דקות בלי תנועה. `.github/workflows/keep-awake.yml` פונה ל־`/healthz` כל 10 דקות כדי שיישאר ער. ב־GitHub מאגר ציבורי מריץ את זה בחינם, אבל מכבה תזמון אחרי 60 יום בלי פעילות במאגר. אם הכתובת ב־Render משתנה, מעדכנים את `SITE_URL` בקובץ.
+
 ## משתני סביבה
 
 | משתנה | תפקיד |
