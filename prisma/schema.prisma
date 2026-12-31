@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// שורה אחת בלבד (id = 1): שעות פתיחה, הפסקה, אורך תור ושם
+model Setting {
+  id   Int  @id
+  data Json
+}
+
+// date ו־time נשמרים כטקסט לפי שעון ישראל: 2027-01-03, 09:30
+model Booking {
+  id        String   @id @default(uuid())
+  tokenHash String
+  date      String
+  time      String
+  dur       Int
+  name      String
+  phone     String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@unique([date, time])
+}
+
+// time ריק = היום כולו חסום
+model Block {
+  date String
+  time String
+  dur  Int
+
+  @@id([date, time])
+}
+
+model Session {
+  hash    String   @id
+  expires DateTime @db.Timestamptz(3)
+}
